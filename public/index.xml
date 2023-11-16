@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Theologiae Viae</title>
+    <title>Unfiltered Musings: Thoughts, Reflections, and Rants...</title>
     <link>https://andrewqie.github.io/myblog/</link>
-    <description>Recent content on Theologiae Viae</description>
+    <description>Recent content on Unfiltered Musings: Thoughts, Reflections, and Rants...</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
+    <lastBuildDate>Wed, 15 Nov 2023 00:13:47 -0500</lastBuildDate>
     <atom:link href="https://andrewqie.github.io/myblog/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Theologiae Viae</title>
+      <link>https://andrewqie.github.io/myblog/posts/11-15-23/</link>
+      <pubDate>Wed, 15 Nov 2023 00:13:47 -0500</pubDate>
+      <guid>https://andrewqie.github.io/myblog/posts/11-15-23/</guid>
+      <description>The theology of the people of God, wandering in the faith of Abraham and Sarah, is a theology of the way - a theologia viae - not yet a theology of the home country, a theologia patriae. It is a theology of exile and exodus, and in all its images and concepts it bears the stamp of the far-off land itself out of which these images and concepts are to lead us.</description>
+    </item>
   </channel>
 </rss>
