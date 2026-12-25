@@ -1,0 +1,27 @@
+{{- /* Posts per month. Shows the latest 12 months that have posts, with silences marked. Call with a list of pages. */ -}}
+{{ $months := .GroupByDate "2006-01" "asc" }}
+{{ $shown := last 12 $months }}
+{{ $max := 1 }}
+{{ $latest := "" }}
+{{ range $shown }}{{ $max = math.Max $max (len .Pages) }}{{ $latest = index (split .Key "-") 0 }}{{ end }}
+<div class="timeline">
+  <p>{{ len . }} posts so far, month by month.</p>
+  <ol>
+    {{ $prev := 0 }}{{ $year := "" }}
+    {{ range $shown }}
+    {{ $parts := split .Key "-" }}
+    {{ $y := index $parts 0 }}
+    {{ $m := int (strings.TrimLeft "0" (index $parts 1)) }}
+    {{ $abs := add (mul (int $y) 12) $m }}
+    {{ $gap := sub $abs $prev 1 }}
+    {{ if and $prev (gt $gap 0) }}
+    {{ $label := printf "%d months" $gap }}
+    {{ if eq $gap 1 }}{{ $label = "1 month" }}{{ end }}
+    {{ if ge $gap 24 }}{{ $label = printf "%v years" (div (math.Floor (div $gap 6.0)) 2) }}{{ end }}
+    <li class="gap"><small>{{ $label }} of quiet</small></li>
+    {{ end }}
+    <li{{ if eq $y $latest }} class="now"{{ end }}><b>{{ len .Pages }}</b><i style="height:{{ div (mul 13.5 (len .Pages)) $max }}rem"></i><small>{{ dateFormat "Jan" (printf "%s-01" .Key) }}{{ if ne $y $year }}<br>{{ $y }}{{ end }}</small></li>
+    {{ $prev = $abs }}{{ $year = $y }}
+    {{ end }}
+  </ol>
+</div>

@@ -1,12 +1,14 @@
+{{ define "heading" }}
+{{ if or .Title (ne .Type "page") }}
+<div class="heading">
+  {{ if ne .Type "page" }}<p>{{ dateFormat "January 2, 2006" .Date }}{{ if .Draft }} <span class="draft-label">Draft</span>{{ end }}</p>{{ end }}
+  <h1>{{ .Title }}</h1>
+</div>
+{{ end }}
+{{ end }}
 {{ define "main" }}
-<main>
-  <article class="post-full panel">
-    {{ if or .Params.title (ne .Type "page") }}
-    <header class="post-head">
-      <h1>{{ .Title }}</h1>
-      {{ if ne .Type "page" }}<div class="meta">{{ dateFormat "Jan 2, 2006" .Date }}{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</div>{{ end }}
-    </header>
-    {{ end }}
+<main id="content" class="wrap reading">
+  <article>
     {{ with .Params.tldr }}<div class="tldr"><strong>tl;dr:</strong> {{ . }}</div>{{ end }}
     <section class="body">{{ .Content }}</section>
     {{ if and (ne .Type "page") .Params.tags }}
@@ -23,7 +25,7 @@
       var btn = document.getElementById('load-comments');
       var box = document.getElementById('comments-box');
       function theme() {
-        return document.documentElement.getAttribute('data-skin') === 'dusk' ? 'noborder_dark' : 'noborder_light';
+        return document.documentElement.getAttribute('data-skin') === 'dark' ? 'noborder_dark' : 'noborder_light';
       }
       btn.addEventListener('click', function () {
         btn.hidden = true;
@@ -50,5 +52,11 @@
     </script>
     {{ end }}
   </article>
+  {{ if ne .Type "page" }}
+  <nav class="neighbours" aria-label="More posts">
+    {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>Earlier</small>{{ .Title }}</a>{{ end }}
+    {{ with .NextInSection }}<a class="later" href="{{ .RelPermalink }}"><small>Later</small>{{ .Title }}</a>{{ end }}
+  </nav>
+  {{ end }}
 </main>
 {{ end }}

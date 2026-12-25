@@ -1,0 +1,6 @@
+# The photo feature on the homepage: one picture beside one post.
+feature:
+  image: images/bg-leaves.jpg
+  alt: Bright orange and red oak leaves against a pale blue sky, with a yellow tree behind
+  post: 11-25-23
+  quote: 前天和好友一起吃饭的时候，他们问我最喜欢的树是什么。有那么一瞬间我竟不知道如何作答，因为我从来没想过这个问题。

@@ -1,0 +1,3 @@
+{{- /* Text that stands for a post: its pullquote, else its description, else its opening. Call with (dict "page" . "length" 130) */ -}}
+{{- $p := .page -}}
+{{- with $p.Params.pullquote }}{{ . }}{{ else }}{{ with $p.Description }}{{ . }}{{ else }}{{ trim ($p.Summary | plainify | htmlUnescape) " \n\t" | truncate $.length }}{{ end }}{{ end -}}

@@ -12,11 +12,15 @@
   {{ partial "site-head.html" . }}
 </head>
 <body>
-  <div class="shell">
-    {{ partial "sidebar.html" . }}
-    <div class="page">
-      {{ block "main" . }}{{ end }}
-    </div>
-  </div>
+  <a class="skip" href="#content">Skip to content</a>
+  {{ block "masthead" . }}
+  <header class="band">
+    {{ partial "nav.html" . }}
+    {{ block "heading" . }}{{ end }}
+    <svg class="dune" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44C170 30 330 6 560 6c260 0 420 26 640 44v10H0z"/></svg>
+  </header>
+  {{ end }}
+  {{ block "main" . }}{{ end }}
+  {{ partial "footer.html" . }}
 </body>
 </html>

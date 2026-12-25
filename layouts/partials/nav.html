@@ -1,0 +1,23 @@
+{{ $here := .RelPermalink }}
+<nav class="nav" aria-label="Main">
+  <a class="home" href="{{ .Site.Home.RelPermalink }}" {{ if .IsHome }}aria-current="page"{{ end }}>
+    <span class="seal" aria-hidden="true">随<br>笔</span>{{ if .IsHome }}<span class="sr">{{ .Site.Title }}, home</span>{{ else }}{{ .Site.Title }}{{ end }}
+  </a>
+  <div class="links">
+    {{ range .Site.Menus.main }}
+    {{ $u := .URL | relURL }}
+    <a href="{{ $u }}" {{ if hasPrefix $here $u }}aria-current="page"{{ end }}>{{ .Name }}</a>
+    {{ end }}
+    <button type="button" id="skin-toggle" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</nav>
+<script>
+  document.getElementById('skin-toggle').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.getAttribute('data-skin') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-skin', next);
+    try { localStorage.setItem('skin', next); } catch (e) {}
+  });
+</script>
