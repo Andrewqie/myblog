@@ -46,7 +46,8 @@
   {{ end }}
 
   {{/* ---------- The wall of names: data/people.yaml ---------- */}}
-  {{ with .Site.Data.people }}
+  {{/* readFile rather than .Site.Data, whose name changed between Hugo versions */}}
+  {{ with readFile "data/people.yaml" | resources.FromString "people.yaml" | transform.Unmarshal }}
   <section class="people" id="people">
     <div class="wrap">
       <div class="people-head">
@@ -94,7 +95,7 @@
 
   {{/* ---------- Photos: the feature is in data/home.yaml, the row is the newest posts with a picture ---------- */}}
   <section id="photos">
-    {{ with .Site.Data.home.feature }}
+    {{ with (readFile "data/home.yaml" | resources.FromString "home.yaml" | transform.Unmarshal).feature }}
     {{ $f := . }}
     {{ with site.GetPage (printf "/posts/%s.md" .post) }}
     <div class="feature">

@@ -1,5 +1,5 @@
 {{ define "heading" }}
-{{ if or .Params.title (ne .Type "page") }}
+{{ if or .Title (ne .Type "page") }}
 <div class="heading">
   {{ if ne .Type "page" }}<p>{{ dateFormat "January 2, 2006" .Date }}{{ if .Draft }} <span class="draft-label">Draft</span>{{ end }}</p>{{ end }}
   <h1>{{ .Title }}</h1>
