@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Write and publish blog posts.
+#   ./blog new "My Title"   start a post and open it in vim
+#   ./blog publish          send new and changed posts and photos to the site
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+paths=(content static/images)
+
+# Same zone as timeZone in hugo.toml. Hugo skips posts dated in the future.
+export TZ=America/New_York
+
+usage() {
+  echo 'Usage:'
+  echo '  ./blog new "My Title"   start a post and open it in vim'
+  echo '  ./blog publish          send new and changed posts and photos to the site'
+}
+
+new_post() {
+  local title="$*" file blank escaped
+  if [[ -z "$title" ]]; then
+    echo 'Give the post a title, for example: ./blog new "Snow"' >&2
+    exit 1
+  fi
+  command -v vim >/dev/null || { echo 'vim is not installed.' >&2; exit 1; }
+
+  file="content/posts/$(date +%Y-%m-%d-%H%M).md"
+  if [[ -e "$file" ]]; then
+    echo "$file already exists. Wait a minute and try again." >&2
+    exit 1
+  fi
+
+  # Backslashes and double quotes must be escaped inside the quoted title.
+  escaped=$(printf '%s' "$title" | sed 's/\\/\\\\/g; s/"/\\"/g')
+  blank=$(printf -- '---\ntitle: "%s"\ndate: %s\ndraft: false\ntags:\n  - personal\nauthor: Andrew Qie\n---\n\n\n.' \
+    "$escaped" "$(date +%Y-%m-%dT%H:%M:%S)")
+  blank=${blank%.}   # the dot kept the trailing blank lines
+  printf '%s' "$blank" > "$file"
+
+  # Open on the last line, wrapping long paragraphs at whole words.
+  vim + -c 'setlocal wrap linebreak' "$file" || true
+
+  # Nothing written: remove the empty post so it can't be published.
+  if [[ -f "$file" ]] && printf '%s' "$blank" | cmp -s - "$file"; then
+    rm "$file"
+    echo 'Nothing was written, so no post was kept.'
+  else
+    echo "Saved $file"
+    echo 'To put it on the site, run: ./blog publish'
+  fi
+}
+
+publish() {
+  local branch added message='Update posts'
+  branch=$(git branch --show-current)
+  if [[ "$branch" != master ]]; then
+    echo "You are on branch '$branch'. Run 'git switch master' first." >&2
+    exit 1
+  fi
+
+  git add -A -- "${paths[@]}"
+  if git diff --cached --quiet -- "${paths[@]}"; then
+    echo 'No new or changed posts found in content/ or static/images/.'
+  else
+    echo 'Publishing:'
+    git diff --cached --name-status -- "${paths[@]}"
+    added=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=A -- content/posts)
+    if [[ -n "$added" && "$added" != *$'\n'* ]]; then
+      message="Publish: $(sed -n 's/^title: *//p' "$added" | head -n 1 | sed 's/^"\(.*\)"$/\1/; s/\\"/"/g')"
+    fi
+    git commit --quiet -m "$message" -- "${paths[@]}"
+  fi
+
+  # Get anything new from GitHub (such as Pages CMS posts), then send ours.
+  if ! git pull --quiet --rebase --autostash origin master; then
+    echo 'Could not get the latest changes from GitHub. Your post is safe in a local commit, but not published.' >&2
+    exit 1
+  fi
+  if [[ -z "$(git log --oneline origin/master..HEAD)" ]]; then
+    echo 'Nothing to send to GitHub.'
+    return
+  fi
+  if ! git push --quiet origin master; then
+    echo 'The push failed. Your post is safe on this computer; run ./blog publish to try again.' >&2
+    exit 1
+  fi
+  echo 'Sent to GitHub. The site updates in a few minutes.'
+}
+
+case "${1:-}" in
+  new) shift; new_post "$@" ;;
+  publish) publish ;;
+  *) usage ;;
+esac
