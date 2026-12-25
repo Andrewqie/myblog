@@ -1,16 +1,14 @@
+{{ define "heading" }}
+<div class="heading"><h1>{{ if isset .Data "Term" }}Tagged “{{ .Data.Term }}”{{ else }}All posts{{ end }}</h1></div>
+{{ end }}
 {{ define "main" }}
-<main class="list">
-  {{ if isset .Data "Term" }}
-  <h1 class="page-title">Tagged “{{ .Data.Term }}”</h1>
-  {{ else }}
-  <h1 class="page-title">All posts</h1>
-  {{ end }}
+<main id="content" class="wrap reading">
   <ul class="posts">
     {{- range .Data.Pages -}}
     {{- if (not (in (.Site.Params.excludedTypes | default (slice "page")) .Type)) -}}
     <li>
-      <time>{{ dateFormat "Jan 2, 2006" .Date }}</time>
-      <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "Jan 2, 2006" .Date }}</time>
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} <span class="draft-label">Draft</span>{{ end }}
     </li>
     {{- end -}}
     {{- end -}}

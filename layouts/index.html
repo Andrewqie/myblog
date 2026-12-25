@@ -1,23 +1,154 @@
-{{ define "main" }}
-<main class="list">
-  {{ $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections }}
-  {{ $cutoff := now.AddDate -1 0 0 }}
-  {{ $recent := where (where $pages "Params.hidden" "ne" true) "Date" "ge" $cutoff }}
-  {{ $paginator := .Paginate $recent }}
-  {{ if not $recent }}
-  <article class="card empty">
-    <h2>Nothing new lately</h2>
-    <p class="excerpt">There are no posts from the past year. Older writing lives in the <a href="{{ "archive/" | relURL }}">Archive</a>.</p>
-  </article>
-  {{ end }}
-  {{ range $paginator.Pages }}
-  <article class="card">
-    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "Jan 2, 2006" .Date }}{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}</time>
+{{ define "masthead" }}
+{{ $pages := where (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) "Params.hidden" "ne" true }}
+<header class="hero">
+  <img class="hero-photo" src="{{ "images/bg-dunes.jpg" | relURL }}" width="1920" height="1280" fetchpriority="high" alt="A lone walker with a red backpack crossing a wide sand dune under a clear blue sky">
+  {{ partial "nav.html" . }}
+  <div class="hero-title">
+    <h1>{{ .Site.Title }}</h1>
+    {{ with .Site.Params.subtitle }}<p>{{ . }}</p>{{ end }}
+  </div>
+  {{ range first 1 $pages.ByDate.Reverse }}
+  <article class="latest" id="content">
+    <p class="date">Latest, <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "January 2, 2006" .Date }}</time></p>
     <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-    <p class="excerpt">{{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify | truncate 130 }}{{ end }}</p>
-    {{ with .Params.tags }}<p class="chips">{{ range . }}<a href="{{ printf "tags/%s/" (. | urlize) | relURL }}">{{ . }}</a>{{ end }}</p>{{ end }}
+    <p>{{ partial "excerpt.html" (dict "page" . "length" 180) }}</p>
+    <a class="button" href="{{ .RelPermalink }}">Read the post</a>
   </article>
   {{ end }}
-  {{ template "partials/paginator.html" . }}
+</header>
+{{ end }}
+
+{{ define "main" }}
+{{ $pages := where (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) "Params.hidden" "ne" true }}
+{{ $sorted := $pages.ByDate.Reverse }}
+<main>
+  {{/* ---------- The next three posts; the one with the most Chinese text leads, set large in 书楷 ---------- */}}
+  {{ $next := first 3 (after 1 $sorted) }}
+  {{ $lead := false }}{{ $max := -1 }}
+  {{ range $next }}{{ $n := len (.Plain | replaceRE `[^\p{Han}]` "") }}{{ if gt $n $max }}{{ $lead = . }}{{ $max = $n }}{{ end }}{{ end }}
+  {{ with $lead }}
+  <section class="wrap recent">
+    <article class="lead">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "January 2, 2006" .Date }}</time>
+      <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <p class="opening">{{ partial "excerpt.html" (dict "page" . "length" 110) }}</p>
+    </article>
+    <div class="others">
+      {{ range $next }}{{ if ne .RelPermalink $lead.RelPermalink }}
+      <article>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "January 2, 2006" .Date }}</time>
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <p>{{ partial "excerpt.html" (dict "page" . "length" 130) }}</p>
+      </article>
+      {{ end }}{{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  {{/* ---------- The wall of names: data/people.yaml ---------- */}}
+  {{ with .Site.Data.people }}
+  <section class="people" id="people">
+    <div class="wrap">
+      <div class="people-head">
+        <div>
+          <h2><span lang="zh">读过的人</span> People I’ve read</h2>
+          <p>Pick a name to see a passage. Larger names have more posts.</p>
+        </div>
+        <div class="filters">
+          <button type="button" data-filter="all" aria-pressed="true">Everyone</button>
+          <button type="button" data-filter="theology" aria-pressed="false">Theology 神学</button>
+          <button type="button" data-filter="bible" aria-pressed="false">Biblical study 圣经</button>
+        </div>
+      </div>
+      <div class="people-body">
+        <div class="names">
+          {{ range $i, $p := . }}
+          <button type="button" data-person="{{ $i }}" data-topic="{{ $p.topic }}" aria-pressed="{{ eq $i 0 }}" style="--n:{{ math.Min 6 (len $p.posts) }}">{{ $p.name }}</button>
+          {{ end }}
+        </div>
+        <div class="notes" aria-live="polite">
+          {{ range $i, $p := . }}
+          <article id="person-{{ $i }}" {{ if $i }}hidden{{ end }}>
+            {{ range $j, $slug := $p.posts }}
+            {{ $post := site.GetPage (printf "/posts/%s.md" $slug) }}
+            {{ if not $post }}{{ errorf "data/people.yaml: no post named %q (under %s)" $slug $p.name }}{{ else }}
+            {{ if eq $j 0 }}
+            <time datetime="{{ $post.Date.Format "2006-01-02" }}">{{ dateFormat "January 2, 2006" $post.Date }}</time>
+            <h3>{{ $post.Title }}</h3>
+            <p>{{ with $p.quote }}{{ . }}{{ else }}{{ partial "excerpt.html" (dict "page" $post "length" 90) }}{{ end }}</p>
+            <ul>
+              <li><a href="{{ $post.RelPermalink }}">Read this post</a></li>
+            {{ else }}
+              <li><a href="{{ $post.RelPermalink }}">{{ $post.Title }}</a></li>
+            {{ end }}
+            {{ end }}
+            {{ end }}
+            </ul>
+          </article>
+          {{ end }}
+        </div>
+      </div>
+    </div>
+  </section>
+  {{ end }}
+
+  {{/* ---------- Photos: the feature is in data/home.yaml, the row is the newest posts with a picture ---------- */}}
+  <section id="photos">
+    {{ with .Site.Data.home.feature }}
+    {{ $f := . }}
+    {{ with site.GetPage (printf "/posts/%s.md" .post) }}
+    <div class="feature">
+      <div class="zoom"><img src="{{ $f.image | relURL }}" alt="{{ $f.alt }}" loading="lazy"></div>
+      <article>
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "January 2, 2006" .Date }}</time>
+        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+        <p>{{ with $f.quote }}{{ . }}{{ else }}{{ partial "excerpt.html" (dict "page" . "length" 90) }}{{ end }}</p>
+      </article>
+    </div>
+    {{ end }}
+    {{ end }}
+    {{ $shown := 0 }}
+    <div class="wrap photos">
+      {{ range $sorted }}
+      {{ if lt $shown 3 }}
+      {{ $post := . }}
+      {{ $m := findRESubmatch `!\[([^\]]*)\]\(([^)\s]+)` .RawContent 1 }}
+      {{ with $m }}
+      {{ $shown = add $shown 1 }}
+      {{ $alt := index . 0 1 }}{{ $src := index . 0 2 }}
+      <figure class="zoom">
+        <a href="{{ $post.RelPermalink }}"><span><img src="{{ $src }}" alt="{{ $alt }}" loading="lazy"></span>{{ if eq $post.Title "照片" }}{{ $alt }}{{ else }}{{ $post.Title }}{{ end }}</a>
+      </figure>
+      {{ end }}
+      {{ end }}
+      {{ end }}
+    </div>
+  </section>
+
+  {{/* ---------- Old posts: a dozen picked at random each time the site is built ---------- */}}
+  {{ $old := slice }}
+  {{ range where $pages "Date" "lt" (now.AddDate -1 0 0) }}
+    {{ if and (gt (len .Plain) 200) (not (hasPrefix (trim .RawContent " \r\n\t") ">")) (not (hasPrefix (trim .RawContent " \r\n\t") "[")) }}{{ $old = $old | append . }}{{ end }}
+  {{ end }}
+  <section class="archive-band" id="archive">
+    <div class="wrap">
+      <div class="old">
+        <h2><span lang="zh">旧文</span> From the archive</h2>
+        <div aria-live="polite">
+          {{ range $i, $p := first 12 (shuffle $old) }}
+          <article class="old-post" {{ if $i }}hidden{{ end }}>
+            <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "January 2, 2006" .Date }}</time>
+            <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+            <p>{{ partial "excerpt.html" (dict "page" . "length" 90) }}</p>
+          </article>
+          {{ end }}
+        </div>
+        <button type="button" class="button" id="another">Show me another</button>
+      </div>
+      {{ partial "timeline.html" $pages }}
+    </div>
+  </section>
 </main>
+{{ $js := resources.Get "js/home.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
 {{ end }}

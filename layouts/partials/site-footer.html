@@ -1,0 +1,8 @@
+<footer class="foot">
+  <a class="foot-name" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+  <div class="links">
+    {{ range .Site.Menus.main }}<a href="{{ .URL | relURL }}">{{ .Name }}</a>{{ end }}
+    {{ with .Site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}
+  </div>
+  <p>{{ dateFormat "2006" now }} {{ .Site.Copyright }}</p>
+</footer>

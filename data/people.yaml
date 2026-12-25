@@ -1,0 +1,105 @@
+# The wall of names on the homepage ("People I've read").
+# To add someone, copy a block. Names with more posts are drawn larger.
+#   topic: theology or bible (used by the filter buttons)
+#   posts: file names in content/posts without .md; the first one is featured
+#   quote: optional; without it, the opening of the featured post is shown
+
+- name: "Bruce Metzger"
+  topic: bible
+  posts: ["2-17-24"]
+  quote: "在印刷术发明之前，图书抄写是件极为枯燥的工作，抄写员通常要保持同样的姿势很久。"
+
+- name: "Paul Tillich"
+  topic: theology
+  posts: ["12-11-23-3", "12-12-23", "12-13-23", "12-18-23", "12-19-23"]
+  quote: "“Being is finite, existence is self-contradictory, and life is ambiguous.”"
+
+- name: "Leonardo Boff"
+  topic: theology
+  posts: ["1-8-24"]
+  quote: "读了一些有关三一论的书，到目前为止还没有像Boff（Trinity and Society）这样将基督教传统对三一论的论述之发展讲得这么详细却易懂。"
+
+- name: "Pannenberg"
+  topic: theology
+  posts: ["12-7-23", "12-8-23", "12-9-23", "12-11-23"]
+  quote: "“Today, in the process of the secularization of modern culture, the idea of the unity of humanity has been severed from its religious roots.”"
+
+- name: "E.P. Sanders"
+  topic: bible
+  posts: ["2-25-24"]
+  quote: "E.P. Sanders写的Paul and Palestinian Judaism是上世纪圣经研究最重要的著作之一。"
+
+- name: "James Dunn"
+  topic: bible
+  posts: ["2-1-24", "2-27-24", "3-11-24"]
+  quote: "读了James Dunn的Christology in the Making，发现先前对圣经研究领域的了解还是太过肤浅片面，只能说钻了牛角尖，浪费了许多时间。"
+
+- name: "Sallie McFague"
+  topic: theology
+  posts: ["1-24-24"]
+  quote: "新约对那个时代的人意味着什么？我想，无论如何，那些文本给当时代的人带来欣喜和冲击都是大过今日的。"
+
+- name: "Bavinck"
+  topic: theology
+  posts: ["1-30-24-2", "11-18-23", "11-29-23-2"]
+  quote: "巴文克冗长的写作方式在今天已经几乎不可能再见到了，不大可能有人会这么写，不只是因为其长度，而是这项工程大多是在复述前人的工作。"
+
+- name: "Rudolf Bultmann"
+  topic: bible
+  posts: ["3-1-24"]
+  quote: "Bultmann的确已经过时了，现在似乎没有人再讨论他了。"
+
+- name: "Schüssler Fiorenza"
+  topic: theology
+  posts: ["1-12-24", "3-9-24"]
+  quote: "这是我第一次读Fiorenza，不得不说，我整个人都受到了震动。"
+
+- name: "Josephus"
+  topic: bible
+  posts: ["2-21-24"]
+  quote: "一般读者面对Josephus留下来的庞大著作可能会感到不知所措。"
+
+- name: "Moltmann"
+  topic: theology
+  posts: ["12-20-23", "12-22-23"]
+  quote: "“Christians, churches and theologians who passionately defend true belief, pure doctrine and distinctive Christian morality are at the present day in danger of lapsing into this pusillanimous faith.”"
+
+- name: "Barclay"
+  topic: bible
+  posts: ["2-15-24", "3-11-24"]
+  quote: "Barclay的Jews in the Mediterranean Diaspora一书应是宗教社会研究的典范之作了。"
+
+- name: "Ellen Charry"
+  topic: theology
+  posts: ["1-26-24"]
+  quote: "今天再读的时候，突然发现这本书的妙处。这本书的总体观点是：you are what you know."
+
+- name: "von Rad"
+  topic: theology
+  posts: ["2-10-24", "2-13-24"]
+  quote: "未读von Rad之前，一直无法感知，更不用说把握旧约文本的复杂。"
+
+- name: "Schleiermacher"
+  topic: theology
+  posts: ["1-31-24"]
+  quote: "我甚至从未在任何其他神学家那里学到如此清晰的理论。"
+
+- name: "C.H. Dodd"
+  topic: bible
+  posts: ["3-3-24"]
+  quote: "约翰福音不是一部容易读的作品。"
+
+- name: "Sonderegger"
+  topic: theology
+  posts: ["1-22-24"]
+  quote: "她对语言的使用让我看到一种灵动、活泼的表述是如何展开的。"
+
+- name: "Fleming Rutledge"
+  topic: theology
+  posts: ["1-19-24"]
+  quote: "整体而言有很多地方写得让我感动，也学到了很多东西。"
+
+- name: "B.H. Streeter"
+  topic: bible
+  posts: ["2-17-24-2"]
+  quote: "牛津的Burnett Streeter可能是二十世纪前半叶最出色的英国圣经学者了。"

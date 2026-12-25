@@ -1,24 +1,23 @@
+{{ define "heading" }}
+<div class="heading"><h1><span lang="zh">旧文</span> Archive</h1></div>
+{{ end }}
 {{ define "main" }}
-<main class="list archive panel">
-  <h1 class="page-title">Archive</h1>
-  <p class="archive-note">Posts older than a year are filed here automatically, newest first.</p>
-  {{ $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections }}
-  {{ $cutoff := now.AddDate -1 0 0 }}
-  {{ $old := where (where $pages "Params.hidden" "ne" true) "Date" "lt" $cutoff }}
-  {{ range $old.GroupByDate "2006" }}
+<main id="content" class="wrap reading">
+  {{ $pages := where (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) "Params.hidden" "ne" true }}
+  {{ range $pages.GroupByDate "2006" }}
   <section class="year">
-    <h2>{{ .Key }} <small>{{ len .Pages }}</small></h2>
+    <h2>{{ .Key }} <small>{{ len .Pages }} {{ cond (eq (len .Pages) 1) "post" "posts" }}</small></h2>
     <ul class="posts">
       {{ range .Pages }}
       <li>
         <time datetime="{{ .Date.Format "2006-01-02" }}">{{ dateFormat "Jan 2" .Date }}</time>
-        <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} <span class="draft-label">DRAFT</span>{{ end }}
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} <span class="draft-label">Draft</span>{{ end }}
       </li>
       {{ end }}
     </ul>
   </section>
   {{ else }}
-  <p class="archive-note">Nothing here yet.</p>
+  <p>Nothing here yet.</p>
   {{ end }}
 </main>
 {{ end }}
